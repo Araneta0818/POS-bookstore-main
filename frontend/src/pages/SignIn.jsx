@@ -1,0 +1,187 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import logo from "../assets/Lccb-logo.jpeg";
+import cover from "../assets/gg.jpg";
+
+export default function SignUp() {
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("admin");
+
+  const handleSignUp = (e) => {
+    e.preventDefault();
+
+    if (!username || !password || !confirmPassword) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    fetch("http://localhost:5000/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, role }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          alert(`${role} account created successfully!`);
+          navigate("/login");
+        } else {
+          alert(data.message);
+        }
+      })
+      .catch(() => {
+        alert("Server error. Try again later.");
+      });
+  };
+
+  return (
+    <div className="w-screen h-screen flex overflow-hidden">
+
+      {/* LEFT SIDE IMAGE */}
+      <div className="w-1/2 h-full relative">
+        <img
+          src={cover}
+          alt="Signup Cover"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+
+        {/* Blue Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 via-blue-700/70 to-blue-500/60"></div>
+
+        <div className="absolute inset-0 flex items-center justify-center text-white text-center px-12">
+          <div>
+            <h2 className="text-4xl font-bold mb-4">
+              Create Your Account
+            </h2>
+            <p className="text-lg opacity-90">
+              Register to access the bookstore system.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT SIDE FORM (SCROLLABLE) */}
+      <div className="w-1/2 h-full overflow-y-auto bg-gray-50 px-16 py-12 flex items-start justify-center">
+        <div className="w-full max-w-md">
+
+          {/* Header */}
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-lg bg-white">
+              <img
+                src={logo}
+                alt="LCCB Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Sign Up
+              </h1>
+              <p className="text-sm text-gray-500">
+                Create an Admin or Sub account
+              </p>
+            </div>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSignUp} className="space-y-5">
+
+            {/* Role */}
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Sign up as
+              </label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full h-12 px-4 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="admin">Admin</option>
+                <option value="sub">Sub User</option>
+              </select>
+            </div>
+
+            {/* Username */}
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+                className="w-full h-12 px-4 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="w-full h-12 px-4 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label className="block mb-1 text-sm font-medium text-gray-700">
+                Confirm Password
+              </label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter password"
+                className="w-full h-12 px-4 rounded-xl border border-gray-300 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              className="w-full h-12 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold shadow-lg hover:brightness-105 active:scale-[0.98] transition"
+            >
+              Sign Up
+            </button>
+          </form>
+
+          {/* Links */}
+          <div className="mt-6 flex flex-col gap-2 text-sm pb-10">
+            <button
+              onClick={() => navigate("/")}
+              className="text-blue-600 hover:underline text-left"
+            >
+              ← Back to Home
+            </button>
+
+            <button
+              onClick={() => navigate("/login")}
+              className="text-emerald-600 hover:underline text-left"
+            >
+              Already have an account? Log in
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  );
+}
